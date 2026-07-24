@@ -8,7 +8,10 @@ Orbe é uma aplicação frontend de finanças pessoais construída como projeto 
 - Gráfico de fluxo de caixa em SVG, sem biblioteca de gráficos
 - Planejamento de limite mensal
 - Lista responsiva de transações demonstrativas
-- Inclusão de uma transação em estado local
+- Inclusão, edição e exclusão confirmada de transações
+- Busca e filtros por entrada e saída
+- Persistência local versionada no navegador
+- Indicadores, gráfico e orçamento derivados das transações
 - Estados de carregamento, vazio e erro
 - Layout responsivo e navegação por teclado
 - Testes unitários, E2E e auditoria automatizada de acessibilidade
@@ -50,7 +53,7 @@ npx playwright install chromium
 
 ## Limites do projeto
 
-Este repositório demonstra apenas a camada frontend. Os dados são recriados a cada carregamento e nenhuma informação é enviada ou persistida fora da sessão atual.
+Este repositório demonstra apenas a camada frontend. As alterações ficam salvas exclusivamente no `localStorage` do navegador e podem ser restauradas aos dados iniciais pelo menu da demonstração. Nenhuma informação é enviada para serviços externos.
 
 ## Autor
 

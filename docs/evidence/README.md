@@ -1,31 +1,37 @@
-# Evidências visuais e de fidelidade
+# Evidências visuais e funcionais
 
-As imagens desta pasta documentam a especificação visual gerada para o Orbe e a implementação verificada em Chromium.
+As imagens desta pasta registram a evolução do Orbe e a implementação validada em Chromium.
 
-## Arquivos
+## Comparação
 
-- `concepts/orbe-dashboard-desktop-concept.png`: conceito desktop
-- `concepts/orbe-dashboard-mobile-concept.png`: conceito mobile e formulário
-- `screenshots/dashboard-desktop.png`: implementação desktop em 1440 × 1000
-- `screenshots/dashboard-mobile.png`: implementação mobile no perfil Pixel 7
-- `screenshots/transaction-form-mobile.png`: formulário mobile aberto
+| Momento | Desktop | Mobile |
+| --- | --- | --- |
+| Base anterior à gestão de transações | `screenshots/dashboard-desktop.png` | `screenshots/dashboard-mobile.png` |
+| Dashboard profissionalizado | `screenshots/dashboard-desktop-after.png` | `screenshots/dashboard-mobile-after.png` |
 
-## Ledger de fidelidade
+Evidências complementares:
 
-| Ponto | Conceito | Renderização | Resultado |
-| --- | --- | --- | --- |
-| Hierarquia | Navegação lateral, título, quatro indicadores, gráfico, limite e transações | Mesma ordem e pesos visuais | Correspondente |
-| Copy acima da dobra | Orbe, Visão geral, Julho de 2026, Dados demonstrativos, Nova transação e indicadores | Mesma copy, sem alegações adicionais | Correspondente |
-| Paleta | Fundo frio, branco, verde-petróleo, azul profundo e coral sem gradientes | Tokens equivalentes; coral e texto secundário escurecidos para WCAG AA | Correspondente com ajuste acessível |
-| Tipografia | Sans-serif humanista, números tabulares e hierarquia compacta | Segoe UI Variable/system e `font-variant-numeric` | Correspondente |
-| Gráfico | Comparação mensal de receitas/despesas com meta | SVG nativo com barras, meta, eixos, legenda e descrição acessível | Correspondente |
-| Tabela/lista | Quatro transações e valores assinados em BRL | Tabela desktop e linhas colapsadas no mobile | Correspondente |
-| Mobile | CTA integral, saldo destacado, indicadores, gráfico, limite, lista e bottom sheet | Mesma continuidade, sem overflow horizontal e com alvos de 44 px | Correspondente |
-| Estados | Loading, vazio e erro apresentados como referências laterais | Estados reais simuláveis pelo menu e por `?state=`, cobertos em E2E | Desvio funcional intencional |
+- `screenshots/transaction-form-mobile.png`: formulário mobile da versão-base;
+- `screenshots/transaction-management-mobile.png`: gestão de transações após a intervenção;
+- `concepts/orbe-dashboard-desktop-concept.png`: conceito desktop original;
+- `concepts/orbe-dashboard-mobile-concept.png`: conceito mobile original.
 
-## Verificação
+## Evolução verificada
 
-- Navegador integrado: página, DOM, console e fluxo de inclusão verificados sem erros.
-- Chromium desktop/mobile: fluxo principal, vazio, erro, formulário e atualização de saldo.
-- Axe: nenhuma violação séria ou crítica nos dois viewports.
-- Copy acima da dobra: nenhuma adição, remoção ou renomeação não aprovada.
+| Ponto | Base | Implementação atual |
+| --- | --- | --- |
+| Indicadores | Resumo visual estático | Saldo, receitas, despesas e resultado derivados das transações |
+| Dados | Pequena amostra demonstrativa | Quinze transações coerentes, ordenadas e persistidas localmente |
+| Gestão | Apenas inclusão | Inclusão, edição e exclusão com confirmação |
+| Consulta | Lista recente sem filtros | Busca, filtros por tipo, contagem e recuperação do estado vazio |
+| Planejamento | Limite fixo | Consumo, disponível e média diária derivados das despesas |
+| Feedback | Inclusão e estados globais | Sucesso para criar, editar, excluir e restaurar |
+| Mobile | Lista compacta | Lista responsiva com valores e ações acessíveis |
+
+## Validação
+
+- Chromium desktop e mobile: fluxo criar → persistir → editar → excluir.
+- Estados: carregamento, vazio, erro e resultado filtrado vazio.
+- Acessibilidade: Axe sem violações sérias ou críticas nos dois viewports.
+- Navegador integrado: DOM, console, responsividade, busca, confirmação e restauração verificados.
+- Nenhum backend, dado pessoal ou integração bancária é alegado.
