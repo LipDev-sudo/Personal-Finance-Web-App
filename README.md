@@ -1,50 +1,61 @@
-# Personal Finance Web App
+# Orbe — dashboard financeiro demonstrativo
 
-Aplicacao web para controle financeiro pessoal. Gerencie suas receitas, despesas e metas financeiras de forma simples e visual.
+Orbe é uma aplicação frontend de finanças pessoais construída como projeto de portfólio. A experiência é totalmente local e usa somente dados fictícios: não há backend, autenticação, conexão bancária, clientes ou dados reais.
 
-> Em desenvolvimento
+## O que está implementado
 
-## Tecnologias Planejadas
+- Resumo financeiro mensal com valores em BRL
+- Gráfico de fluxo de caixa em SVG, sem biblioteca de gráficos
+- Planejamento de limite mensal
+- Lista responsiva de transações demonstrativas
+- Inclusão de uma transação em estado local
+- Estados de carregamento, vazio e erro
+- Layout responsivo e navegação por teclado
+- Testes unitários, E2E e auditoria automatizada de acessibilidade
+- CI para typecheck, lint, testes, build e auditoria de dependências
 
-- Next.js
-- React
+## Stack comprovada
+
+- React 19
 - TypeScript
-- Tailwind CSS
-- Firebase (autenticacao e banco de dados)
-- Recharts (graficos)
+- Vite
+- Vitest e Testing Library
+- Playwright e Axe
 
-## Funcionalidades Planejadas
+## Execução local
 
-- Dashboard com resumo financeiro
-- Cadastro de receitas e despesas
-- Categorias personalizaveis
-- Graficos de gastos por categoria
-- Metas de economia
-- Historico mensal
-- Autenticacao com Google
-- Design responsivo
-
-## Como rodar
+Requer Node.js 22 ou superior.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Roadmap
+## Validações
 
-- [ ] Setup do projeto (Next.js + TypeScript + Tailwind)
-- [ ] Layout base e navegacao
-- [ ] Dashboard com metricas
-- [ ] CRUD de transacoes
-- [ ] Graficos e relatorios
-- [ ] Autenticacao Firebase
-- [ ] Deploy na Vercel
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+npm run build
+npm audit --audit-level=high
+```
+
+Para executar os testes E2E pela primeira vez:
+
+```bash
+npx playwright install chromium
+```
+
+## Limites do projeto
+
+Este repositório demonstra apenas a camada frontend. Os dados são recriados a cada carregamento e nenhuma informação é enviada ou persistida fora da sessão atual.
 
 ## Autor
 
-**Hamilton Felipe Soares da Silva** - [LipDev.BR](https://github.com/LipDev-sudo)
+Hamilton Felipe Soares da Silva — [LipDev-sudo](https://github.com/LipDev-sudo)
 
-## Licenca
+## Licença
 
-Este projeto esta sob a licenca MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+Distribuído sob a licença MIT. Consulte [LICENSE](LICENSE).
