@@ -1287,15 +1287,15 @@ select:focus-visible {
   }
 
   .transaction-row {
-    position: relative;
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
     min-height: 76px;
-    gap: 2px 12px;
+    gap: 4px 12px;
   }
 
   .transaction-description {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
 
   .transaction-description strong {
@@ -1303,9 +1303,10 @@ select:focus-visible {
   }
 
   .transaction-category {
-    position: absolute;
-    top: 38px;
-    left: 43px;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    padding-left: 43px;
     max-width: 42vw;
     overflow: hidden;
     font-size: 10px;
