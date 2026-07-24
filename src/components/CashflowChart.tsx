@@ -1,10 +1,22 @@
 import { useId, useState } from "react";
 import { cashflow } from "../data";
+import { formatCurrency } from "../format";
 
-export function CashflowChart() {
+interface CashflowChartProps {
+  currentIncome: number;
+  currentExpenses: number;
+}
+
+export function CashflowChart({ currentIncome, currentExpenses }: CashflowChartProps) {
   const [period, setPeriod] = useState<"6" | "12">("6");
   const titleId = useId();
-  const max = 20000;
+  const chartData = cashflow.map((item, index) => (
+    index === cashflow.length - 1
+      ? { ...item, income: currentIncome, expenses: currentExpenses }
+      : item
+  ));
+  const maxValue = Math.max(20000, currentIncome, currentExpenses);
+  const max = Math.ceil(maxValue / 5000) * 5000;
 
   return (
     <section className="panel chart-panel" aria-labelledby={titleId}>
@@ -25,8 +37,8 @@ export function CashflowChart() {
       </div>
       <div className="chart-wrap">
         <svg className="cashflow-chart" viewBox="0 0 680 255" role="img" aria-labelledby={`${titleId}-svg`}>
-          <title id={`${titleId}-svg`}>Receitas e despesas de fevereiro a julho de 2026. Receitas sobem de R$ 9.800 para R$ 18.750; despesas sobem de R$ 6.100 para R$ 9.320.</title>
-          {[0, 5000, 10000, 15000, 20000].map((tick, index) => {
+          <title id={`${titleId}-svg`}>Receitas e despesas de fevereiro a julho de 2026. Em julho, receitas de {formatCurrency(currentIncome)} e despesas de {formatCurrency(currentExpenses)}.</title>
+          {Array.from({ length: max / 5000 + 1 }, (_, index) => index * 5000).map((tick, index) => {
             const y = 218 - (tick / max) * 180;
             return (
               <g key={tick}>
@@ -36,7 +48,7 @@ export function CashflowChart() {
             );
           })}
           <line x1="52" y1="110" x2="660" y2="110" className="goal-line" />
-          {cashflow.map((item, index) => {
+          {chartData.map((item, index) => {
             const x = 80 + index * 98;
             const incomeHeight = (item.income / max) * 180;
             const expenseHeight = (item.expenses / max) * 180;

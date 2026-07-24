@@ -130,7 +130,7 @@ select:focus-visible {
   gap: 7px;
 }
 
-.sidebar nav button {
+.sidebar nav a {
   position: relative;
   display: flex;
   width: 100%;
@@ -144,19 +144,20 @@ select:focus-visible {
   border: 0;
   border-radius: 8px;
   cursor: pointer;
+  text-decoration: none;
 }
 
-.sidebar nav button:hover {
+.sidebar nav a:hover {
   color: #fff;
   background: rgba(255, 255, 255, 0.07);
 }
 
-.sidebar nav button.active {
+.sidebar nav a.active {
   color: #fff;
   background: rgba(30, 151, 142, 0.25);
 }
 
-.sidebar nav button.active::before {
+.sidebar nav a.active::before {
   position: absolute;
   top: 9px;
   bottom: 9px;
@@ -600,6 +601,16 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.budget-guidance {
+  margin: -5px 0 18px;
+  padding: 12px;
+  color: var(--teal-950);
+  background: var(--teal-100);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 .transactions-panel {
   margin-top: 16px;
 }
@@ -615,13 +626,85 @@ select:focus-visible {
 }
 
 .transactions-table {
-  margin-top: 16px;
+  margin-top: 8px;
+}
+
+.transaction-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.transaction-search {
+  flex: 1;
+  max-width: 430px;
+}
+
+.transaction-search input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #aebdba;
+  border-radius: 8px;
+}
+
+.transaction-search input::placeholder {
+  color: var(--muted);
+}
+
+.transaction-filters {
+  display: flex;
+  padding: 3px;
+  background: #eef2f1;
+  border-radius: 8px;
+}
+
+.transaction-filters button {
+  min-height: 36px;
+  padding: 0 13px;
+  color: var(--muted);
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.transaction-filters button.active {
+  color: var(--teal-700);
+  background: white;
+  border-color: var(--teal-700);
+}
+
+.filter-result {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.filtered-empty {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.filtered-empty p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .transaction-header,
 .transaction-row {
   display: grid;
-  grid-template-columns: minmax(220px, 1.5fr) minmax(135px, 0.8fr) minmax(130px, 0.7fr) minmax(150px, 0.8fr);
+  grid-template-columns: minmax(220px, 1.5fr) minmax(120px, 0.7fr) minmax(125px, 0.65fr) minmax(145px, 0.75fr) 76px;
   align-items: center;
   gap: 14px;
 }
@@ -633,7 +716,7 @@ select:focus-visible {
   font-size: 12px;
 }
 
-.transaction-header span:last-child {
+.transaction-header span:nth-child(4) {
   text-align: right;
 }
 
@@ -693,6 +776,34 @@ select:focus-visible {
 
 .transaction-amount--expense {
   color: var(--coral);
+}
+
+.transaction-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.row-action {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.row-action:hover {
+  color: var(--teal-700);
+  background: var(--teal-100);
+}
+
+.row-action--danger:hover {
+  color: var(--coral);
+  background: var(--coral-100);
 }
 
 .dashboard footer {
@@ -816,6 +927,32 @@ select:focus-visible {
   background: var(--surface);
   border-radius: 16px;
   box-shadow: var(--shadow);
+}
+
+.confirm-dialog {
+  display: grid;
+  width: min(100%, 440px);
+  place-items: center;
+  padding: 30px;
+  text-align: center;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.confirm-dialog h2 {
+  margin: 18px 0 6px;
+  font-size: 22px;
+}
+
+.confirm-dialog p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.confirm-dialog .dialog-actions {
+  width: 100%;
 }
 
 .dialog-handle {
@@ -1129,6 +1266,22 @@ select:focus-visible {
     margin-top: 10px;
   }
 
+  .transaction-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  .transaction-search {
+    max-width: none;
+  }
+
+  .transaction-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .transaction-header {
     display: none;
   }
@@ -1136,7 +1289,7 @@ select:focus-visible {
   .transaction-row {
     position: relative;
     grid-template-columns: minmax(0, 1fr) auto;
-    min-height: 66px;
+    min-height: 76px;
     gap: 2px 12px;
   }
 
@@ -1166,8 +1319,19 @@ select:focus-visible {
 
   .transaction-amount {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     font-size: 12px;
+  }
+
+  .transaction-actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .row-action {
+    width: 36px;
+    height: 36px;
+    border-color: var(--border);
   }
 
   .dialog-backdrop {

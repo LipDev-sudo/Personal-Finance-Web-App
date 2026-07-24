@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { BudgetPanel } from "./components/BudgetPanel";
 import { CashflowChart } from "./components/CashflowChart";
+import { ConfirmDialog } from "./components/ConfirmDialog";
 import { ErrorState, LoadingState } from "./components/DashboardStates";
 import { Icon } from "./components/Icon";
 import { SummaryCard } from "./components/SummaryCard";
 import { TransactionList } from "./components/TransactionList";
 import { TransactionModal } from "./components/TransactionModal";
-import { initialTransactions } from "./data";
+import { initialTransactions, openingBalance } from "./data";
+import { calculateFinancialTotals, sortTransactions } from "./finance";
 import { formatCurrency } from "./format";
+import { loadTransactions, resetStoredTransactions, saveTransactions } from "./storage";
 import type { DashboardState, Transaction } from "./types";
 
 const stateOptions: DashboardState[] = ["ready", "loading", "empty", "error"];
@@ -19,10 +22,9 @@ function getInitialState(): DashboardState {
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigation = [
-    { label: "Visão geral", icon: "home" as const, active: true },
-    { label: "Transações", icon: "transactions" as const },
-    { label: "Planejamento", icon: "plan" as const },
-    { label: "Configurações", icon: "settings" as const },
+    { label: "Visão geral", icon: "home" as const, href: "#main-content", active: true },
+    { label: "Transações", icon: "transactions" as const, href: "#transactions-title" },
+    { label: "Planejamento", icon: "plan" as const, href: "#budget-title" },
   ];
 
   return (
@@ -38,10 +40,10 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <nav>
           {navigation.map((item) => (
-            <button className={item.active ? "active" : ""} aria-current={item.active ? "page" : undefined} type="button" key={item.label}>
+            <a className={item.active ? "active" : ""} aria-current={item.active ? "page" : undefined} href={item.href} onClick={onClose} key={item.label}>
               <Icon name={item.icon} size={22} />
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="sidebar-mode"><Icon name="monitor" size={22} />Modo demonstrativo</div>
@@ -52,8 +54,12 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export function App() {
   const [dashboardState, setDashboardState] = useState<DashboardState>(getInitialState);
-  const [transactions, setTransactions] = useState(initialTransactions);
+  const [transactions, setTransactions] = useState<Transaction[]>(loadTransactions);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | undefined>();
+  const [confirmation, setConfirmation] = useState<
+    { type: "delete"; transaction: Transaction } | { type: "reset" } | null
+  >(null);
   const [isStateMenuOpen, setIsStateMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -66,9 +72,13 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isModalOpen ? "hidden" : "";
+    document.body.style.overflow = isModalOpen || confirmation ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
-  }, [isModalOpen]);
+  }, [confirmation, isModalOpen]);
+
+  useEffect(() => {
+    saveTransactions(transactions);
+  }, [transactions]);
 
   useEffect(() => {
     if (!toast) return;
@@ -77,20 +87,51 @@ export function App() {
   }, [toast]);
 
   const displayedTransactions = dashboardState === "empty" ? [] : transactions;
-  const balance = useMemo(
-    () => 12480 + transactions
-      .slice(0, Math.max(0, transactions.length - initialTransactions.length))
-      .reduce((total, transaction) => {
-      return total + (transaction.kind === "income" ? transaction.amount : -transaction.amount);
-    }, 0),
+  const totals = useMemo(
+    () => calculateFinancialTotals(transactions, openingBalance),
     [transactions],
   );
 
   function saveTransaction(transaction: Transaction) {
-    setTransactions((current) => [transaction, ...current]);
+    const isEditing = transactions.some((item) => item.id === transaction.id);
+    setTransactions((current) => sortTransactions(
+      isEditing
+        ? current.map((item) => item.id === transaction.id ? transaction : item)
+        : [transaction, ...current],
+    ));
     setDashboardState("ready");
     setIsModalOpen(false);
-    setToast("Transação adicionada à demonstração.");
+    setEditingTransaction(undefined);
+    setToast(isEditing ? "Transação atualizada com sucesso." : "Transação adicionada com sucesso.");
+  }
+
+  function openCreateTransaction() {
+    setEditingTransaction(undefined);
+    setIsModalOpen(true);
+  }
+
+  function openEditTransaction(transaction: Transaction) {
+    setEditingTransaction(transaction);
+    setIsModalOpen(true);
+  }
+
+  function closeTransactionModal() {
+    setIsModalOpen(false);
+    setEditingTransaction(undefined);
+  }
+
+  function confirmDestructiveAction() {
+    if (confirmation?.type === "delete") {
+      setTransactions((current) => current.filter((item) => item.id !== confirmation.transaction.id));
+      setToast("Transação excluída da demonstração.");
+    }
+    if (confirmation?.type === "reset") {
+      resetStoredTransactions();
+      setTransactions(initialTransactions);
+      setDashboardState("ready");
+      setToast("Dados demonstrativos restaurados.");
+    }
+    setConfirmation(null);
   }
 
   function chooseState(state: DashboardState) {
@@ -119,10 +160,10 @@ export function App() {
             <p>Julho de 2026 · Dados demonstrativos</p>
           </div>
           <div className="page-actions">
-            <button className="button button--primary new-transaction" type="button" onClick={() => setIsModalOpen(true)}>
+            <button className="button button--primary new-transaction" type="button" onClick={openCreateTransaction}>
               <Icon name="plus" size={21} /> Nova transação
             </button>
-            <button className="icon-button" type="button" aria-label="Notificações">
+            <button className="icon-button" type="button" aria-label="Notificações" onClick={() => setToast("Nenhuma notificação pendente.")}>
               <Icon name="bell" />
             </button>
             <div className="state-menu-wrap">
@@ -136,6 +177,7 @@ export function App() {
                   <button role="menuitem" onClick={() => chooseState("loading")}>Carregando</button>
                   <button role="menuitem" onClick={() => chooseState("empty")}>Sem transações</button>
                   <button role="menuitem" onClick={() => chooseState("error")}>Erro de carregamento</button>
+                  <button role="menuitem" onClick={() => { setIsStateMenuOpen(false); setConfirmation({ type: "reset" }); }}>Restaurar dados iniciais</button>
                 </div>
               ) : null}
             </div>
@@ -146,32 +188,55 @@ export function App() {
         {dashboardState === "error" ? <ErrorState onRetry={() => setDashboardState("ready")} /> : null}
         {dashboardState === "ready" || dashboardState === "empty" ? (
           <main id="main-content" className="dashboard" tabIndex={-1}>
-            <button className="button button--primary mobile-new-transaction" type="button" onClick={() => setIsModalOpen(true)}>
+            <button className="button button--primary mobile-new-transaction" type="button" onClick={openCreateTransaction}>
               <Icon name="plus" size={21} /> Nova transação
             </button>
             <section className="summary-grid" aria-label="Resumo financeiro de julho">
               <SummaryCard
                 label="Saldo disponível"
-                value={formatCurrency(balance)}
+                value={formatCurrency(totals.balance)}
                 icon="wallet"
                 tone="positive"
                 featured
                 detail={<><strong>+8,4%</strong> vs. junho</>}
               />
-              <SummaryCard label="Receitas" value="R$ 18.750,00" icon="arrowUp" tone="positive" />
-              <SummaryCard label="Despesas" value="R$ 9.320,00" icon="arrowDown" tone="negative" />
-              <SummaryCard label="Reserva mensal" value="R$ 3.600,00" icon="shield" />
+              <SummaryCard label="Receitas" value={formatCurrency(totals.income)} icon="arrowUp" tone="positive" />
+              <SummaryCard label="Despesas" value={formatCurrency(totals.expenses)} icon="arrowDown" tone="negative" />
+              <SummaryCard
+                label="Resultado do mês"
+                value={formatCurrency(totals.result)}
+                icon={totals.result >= 0 ? "arrowUp" : "arrowDown"}
+                tone={totals.result >= 0 ? "positive" : "negative"}
+                detail="Receitas − despesas"
+              />
             </section>
             <div className="dashboard-columns">
-              <CashflowChart />
-              <BudgetPanel />
+              <CashflowChart currentIncome={totals.income} currentExpenses={totals.expenses} />
+              <BudgetPanel spent={totals.expenses} />
             </div>
-            <TransactionList transactions={displayedTransactions} onAdd={() => setIsModalOpen(true)} />
-            <footer>Demonstração local · Nenhum dado bancário conectado</footer>
+            <TransactionList
+              transactions={displayedTransactions}
+              onAdd={openCreateTransaction}
+              onEdit={openEditTransaction}
+              onDelete={(transaction) => setConfirmation({ type: "delete", transaction })}
+            />
+            <footer>Demonstração local · Dados salvos somente neste navegador · Nenhum dado bancário conectado</footer>
           </main>
         ) : null}
       </div>
-      {isModalOpen ? <TransactionModal onClose={() => setIsModalOpen(false)} onSave={saveTransaction} /> : null}
+      {isModalOpen ? <TransactionModal transaction={editingTransaction} onClose={closeTransactionModal} onSave={saveTransaction} /> : null}
+      {confirmation ? (
+        <ConfirmDialog
+          title={confirmation.type === "delete" ? "Excluir transação?" : "Restaurar dados iniciais?"}
+          description={confirmation.type === "delete"
+            ? `${confirmation.transaction.description} será removida deste navegador.`
+            : "Todas as alterações locais serão substituídas pelos dados demonstrativos originais."
+          }
+          confirmLabel={confirmation.type === "delete" ? "Excluir transação" : "Restaurar dados"}
+          onCancel={() => setConfirmation(null)}
+          onConfirm={confirmDestructiveAction}
+        />
+      ) : null}
       {toast ? <div className="toast" role="status">{toast}</div> : null}
     </div>
   );

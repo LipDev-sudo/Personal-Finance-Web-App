@@ -1,22 +1,28 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { expenseCategories, incomeCategories } from "../data";
 import type { Transaction, TransactionKind } from "../types";
 import { Icon } from "./Icon";
 
 interface TransactionModalProps {
+  transaction?: Transaction;
   onClose: () => void;
   onSave: (transaction: Transaction) => void;
 }
 
-export function TransactionModal({ onClose, onSave }: TransactionModalProps) {
+export function TransactionModal({ transaction, onClose, onSave }: TransactionModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const descriptionRef = useRef<HTMLInputElement>(null);
-  const [kind, setKind] = useState<TransactionKind>("expense");
-  const [description, setDescription] = useState("");
-  const [value, setValue] = useState("");
-  const [category, setCategory] = useState("Alimentação");
-  const [date, setDate] = useState("2026-07-24");
+  const [kind, setKind] = useState<TransactionKind>(transaction?.kind ?? "expense");
+  const [description, setDescription] = useState(transaction?.description ?? "");
+  const [value, setValue] = useState(
+    transaction ? transaction.amount.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : "",
+  );
+  const [category, setCategory] = useState(transaction?.category ?? expenseCategories[0]);
+  const [date, setDate] = useState(transaction?.date ?? "2026-07-24");
   const [error, setError] = useState("");
+  const isEditing = Boolean(transaction);
+  const availableCategories = kind === "income" ? incomeCategories : expenseCategories;
 
   useEffect(() => {
     descriptionRef.current?.focus();
@@ -46,7 +52,7 @@ export function TransactionModal({ onClose, onSave }: TransactionModalProps) {
       return;
     }
     onSave({
-      id: Date.now(),
+      id: transaction?.id ?? Date.now(),
       description: description.trim(),
       amount: numericValue,
       category,
@@ -55,14 +61,19 @@ export function TransactionModal({ onClose, onSave }: TransactionModalProps) {
     });
   }
 
+  function handleKindChange(nextKind: TransactionKind) {
+    setKind(nextKind);
+    setCategory(nextKind === "income" ? incomeCategories[0] : expenseCategories[0]);
+  }
+
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div className="transaction-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialogRef}>
         <div className="dialog-handle" aria-hidden="true" />
         <div className="dialog-heading">
           <div>
-            <h2 id={titleId}>Nova transação</h2>
-            <p>Registre uma movimentação demonstrativa.</p>
+            <h2 id={titleId}>{isEditing ? "Editar transação" : "Nova transação"}</h2>
+            <p>{isEditing ? "Atualize os dados desta movimentação." : "Registre uma movimentação demonstrativa."}</p>
           </div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Fechar">
             <Icon name="close" />
@@ -70,10 +81,10 @@ export function TransactionModal({ onClose, onSave }: TransactionModalProps) {
         </div>
         <form onSubmit={handleSubmit} noValidate>
           <div className="kind-switch" role="group" aria-label="Tipo da transação">
-            <button type="button" className={kind === "income" ? "selected" : ""} aria-pressed={kind === "income"} onClick={() => setKind("income")}>
+            <button type="button" className={kind === "income" ? "selected" : ""} aria-pressed={kind === "income"} onClick={() => handleKindChange("income")}>
               <Icon name="arrowUp" /> Receita
             </button>
-            <button type="button" className={kind === "expense" ? "selected expense" : ""} aria-pressed={kind === "expense"} onClick={() => setKind("expense")}>
+            <button type="button" className={kind === "expense" ? "selected expense" : ""} aria-pressed={kind === "expense"} onClick={() => handleKindChange("expense")}>
               <Icon name="arrowDown" /> Despesa
             </button>
           </div>
@@ -89,11 +100,7 @@ export function TransactionModal({ onClose, onSave }: TransactionModalProps) {
             <label>
               Categoria
               <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                <option>Alimentação</option>
-                <option>Moradia</option>
-                <option>Transporte</option>
-                <option>Freelance</option>
-                <option>Receita</option>
+                {availableCategories.map((option) => <option key={option}>{option}</option>)}
               </select>
             </label>
             <label>
@@ -105,7 +112,7 @@ export function TransactionModal({ onClose, onSave }: TransactionModalProps) {
           <p className="privacy-note"><Icon name="shield" size={18} /> Os dados ficam apenas nesta demonstração.</p>
           <div className="dialog-actions">
             <button className="button button--outline" type="button" onClick={onClose}>Cancelar</button>
-            <button className="button button--primary" type="submit">Salvar transação</button>
+            <button className="button button--primary" type="submit">{isEditing ? "Salvar alterações" : "Salvar transação"}</button>
           </div>
         </form>
       </div>
